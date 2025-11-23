@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Me perdonas?</title>
+    <!-- Fuente Pixelada Retro -->
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'pixel': ['"Press Start 2P"', 'cursive'],
+                        'vt': ['"VT323"', 'monospace'],
+                    },
+                    colors: {
+                        'retro-bg': '#0a0a12',
+                        'retro-pink': '#ff00ff',
+                        'retro-blue': '#00ffff',
+                        'retro-green': '#39ff14',
+                        'retro-yellow': '#fff600'
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0a0a12;
+            color: white;
+            overflow: hidden; /* Evitar scroll para efecto app */
+        }
+
+        /* Efecto CRT (Pantalla vieja) */
+        .crt::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .glow-text {
+            text-shadow: 2px 2px 0px #ff00ff, -1px -1px 0 #00ffff;
+        }
+        
+        .glow-text-green {
+            text-shadow: 2px 2px 0px #006400;
+        }
+
+        .btn-retro {
+            box-shadow: 4px 4px 0px 0px #ffffff;
+            transition: all 0.1s;
+        }
+        .btn-retro:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px 0px #ffffff;
+        }
+
+        /* Estrellas de fondo */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 3px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 3px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center crt relative">
+    
+    <!-- Fondo de estrellas -->
+    <div class="stars"></div>
+
+    <!-- Contenedor Principal -->
+    <main class="w-full max-w-2xl p-6 text-center relative z-10 flex flex-col items-center justify-center min-h-[400px] border-4 border-retro-blue bg-black/80 backdrop-blur-sm rounded-lg mx-4">
+        
+        <!-- ESCENA 1: INICIO -->
+        <div id="scene-start" class="flex flex-col items-center gap-8 w-full">
+            <div class="animate-float">
+                <span class="text-6xl mb-4 block">👾</span>
+                <h1 class="text-3xl md:text-5xl font-pixel text-white glow-text leading-relaxed">
+                    ¿Me perdonas?
+                </h1>
+            </div>
+            
+            <div class="flex gap-8 mt-8">
+                <button onclick="goToYes()" class="btn-retro bg-retro-green text-black font-pixel py-3 px-8 text-xl hover:bg-green-400">
+                    SÍ
+                </button>
+                <button onclick="goToNo()" class="btn-retro bg-red-500 text-white font-pixel py-3 px-8 text-xl hover:bg-red-600">
+                    NO
+                </button>
+            </div>
+        </div>
+
+        <!-- ESCENA 2: ERROR (NO) -->
+        <div id="scene-no" class="hidden flex-col items-center gap-6 w-full">
+            <span class="text-6xl mb-2 animate-pulse">⚠️</span>
+            <h2 class="text-2xl md:text-3xl font-pixel text-red-500 mb-4 uppercase">Error 404: Sentimiento No Encontrado</h2>
+            <p class="font-vt text-3xl text-white md:text-4xl">
+                "Mor, creo que le picaste mal, era sí"
+            </p>
+            
+            <button onclick="resetToStart()" class="mt-8 group flex flex-col items-center gap-2 text-retro-yellow hover:text-white transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-bounce">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                </svg>
+                <span class="font-pixel text-xs">Intentar de nuevo</span>
+            </button>
+        </div>
+
+        <!-- ESCENA 3: ÉXITO (SÍ) -->
+        <div id="scene-yes" class="hidden flex-col items-center gap-6 w-full">
+            <span class="text-6xl mb-2 animate-bounce">💖</span>
+            <h2 class="text-xl md:text-2xl font-pixel text-retro-pink mb-2">¡Conexión Restablecida!</h2>
+            <p class="font-vt text-2xl md:text-4xl text-white leading-relaxed max-w-lg">
+                "No quiero que estemos mal nunca, te amo y espero siempre lo sepas mor"
+            </p>
+            
+            <button onclick="goToPoem()" class="mt-8 group flex flex-col items-center gap-2 text-retro-blue hover:text-white transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-pulse-fast">
+                    <path d="M5 12h14"/>
+                    <path d="m12 5 7 7-7 7"/>
+                </svg>
+                <span class="font-pixel text-xs">Siguiente</span>
+            </button>
+        </div>
+
+        <!-- ESCENA 4: POEMA FINAL -->
+        <div id="scene-poem" class="hidden flex-col items-center gap-6 w-full">
+            <div class="border-2 border-dashed border-retro-pink p-6 rounded-lg bg-black/50 w-full">
+                <h3 class="font-pixel text-retro-yellow text-lg mb-6 border-b border-retro-yellow pb-2 inline-block">
+                    Archivo: Amor_Sincero.txt
+                </h3>
+                
+                <div class="font-vt text-2xl md:text-3xl text-white space-y-4 leading-relaxed tracking-wide">
+                    <p>Aunque a veces la señal falle<br>y la pantalla se ponga gris,</p>
+                    <p>eres mi Player 2 favorito,<br>lo único que me hace feliz.</p>
+                    <p>Perdona mis errores y glitches,<br>mi cariño es real y sincero,</p>
+                    <p>en este juego llamado vida,<br>eres tú a quien más quiero.</p>
+                </div>
+            </div>
+            
+            <div class="mt-4 text-retro-green font-pixel text-xs animate-pulse">
+                FIN DE LA TRANSMISIÓN <span class="inline-block w-2 h-4 bg-retro-green align-middle animate-pulse"></span>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="absolute bottom-4 text-gray-500 font-pixel text-[10px]">
+        PRESS START TO LOVE
+    </footer>
+
+    <script>
+        // Referencias a las escenas
+        const sceneStart = document.getElementById('scene-start');
+        const sceneNo = document.getElementById('scene-no');
+        const sceneYes = document.getElementById('scene-yes');
+        const scenePoem = document.getElementById('scene-poem');
+
+        // Funciones de navegación
+        function hideAll() {
+            sceneStart.classList.add('hidden');
+            sceneStart.classList.remove('flex');
+            
+            sceneNo.classList.add('hidden');
+            sceneNo.classList.remove('flex');
+            
+            sceneYes.classList.add('hidden');
+            sceneYes.classList.remove('flex');
+            
+            scenePoem.classList.add('hidden');
+            scenePoem.classList.remove('flex');
+        }
+
+        function goToNo() {
+            hideAll();
+            sceneNo.classList.remove('hidden');
+            sceneNo.classList.add('flex');
+        }
+
+        function goToYes() {
+            hideAll();
+            sceneYes.classList.remove('hidden');
+            sceneYes.classList.add('flex');
+            // Efecto de confeti simple usando emojis (opcional visual)
+            createHearts();
+        }
+
+        function resetToStart() {
+            hideAll();
+            sceneStart.classList.remove('hidden');
+            sceneStart.classList.add('flex');
+        }
+
+        function goToPoem() {
+            hideAll();
+            scenePoem.classList.remove('hidden');
+            scenePoem.classList.add('flex');
+        }
+
+        // Pequeño efecto de corazones flotando al decir que sí
+        function createHearts() {
+            const colors = ['❤️', '💖', '👾', '✨'];
+            for(let i=0; i<20; i++) {
+                const el = document.createElement('div');
+                el.innerText = colors[Math.floor(Math.random() * colors.length)];
+                el.style.position = 'fixed';
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.top = '100vh';
+                el.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                el.style.transition = `top ${Math.random() * 2 + 1}s ease-out, opacity 2s`;
+                el.style.zIndex = '100';
+                document.body.appendChild(el);
+
+                setTimeout(() => {
+                    el.style.top = '-10vh';
+                    el.style.opacity = '0';
+                }, 100);
+
+                setTimeout(() => {
+                    el.remove();
+                }, 3000);
+            }
+        }
+    </script>
+</body>
+</html>
